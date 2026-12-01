@@ -938,9 +938,8 @@ export const achievements = [
     organiser: "The Economic Times × Accenture",
     team: "Team Helios",
     date: "2026",
-    prize: "₹60,000",
     // Official winners card (shared by The Economic Times) and the announcement post.
-    image: "/achievements/et-ai-hackathon-2026.webp",
+    image: "/achievements/et-ai-hackathon-2026-card.webp",
     proofUrl: "https://www.linkedin.com/posts/hackathon-results-ugcPost-7522997024439595008-aeym/",
     proofLabel: "ET announcement",
     description:
@@ -996,13 +995,41 @@ export const achievements = [
     highlights: [
       "700+ entries across six tracks",
       "0/5 to 5/5 protected cases, 20/20 audit cases on a live Stripe migration",
-      "Prize: 10,000 SerpApi credits",
     ],
     limitation:
       "Verified within the tested contract only; adapters that already pass every supplied case skip the audit today.",
     github: "https://github.com/sankalp2515/PatchPilot",
     proofUrl: "https://serpapi.com/blog/meet-the-winners-of-the-serpapi-india-hackathon-2026/",
     proofLabel: "Winners list",
+  },
+];
+
+// Kaggle results: one Awards card led by Kaggriculture (top 3%, with the
+// evaluation numbers), Biohub as a supporting line, and a write-up for Kaggriculture, whose
+// code and ~100 GB of experiment logs are private. Added Nov 2026 for a
+// hackathon application; set SHOW_KAGGLE = false to remove every trace.
+export const SHOW_KAGGLE = true;
+export const kaggle: { id: string; competition: string; result: string; medal: "Silver" | "Bronze"; top: string; date: string; url: string; certificate: string; note?: string }[] = [
+  {
+    id: "kaggriculture",
+    competition: "Kaggriculture",
+    result: "293rd of 10,148 teams",
+    medal: "Silver",
+    top: "Top 3%",
+    date: "October 2026",
+    url: "https://www.kaggle.com/competitions/kaggriculture",
+    certificate: "/achievements/kaggle-kaggriculture-silver.webp",
+    note: "/notes/kaggriculture",
+  },
+  {
+    id: "biohub-cell-tracking",
+    competition: "Biohub: Cell Tracking During Development",
+    result: "365th of 3,947 teams",
+    medal: "Bronze",
+    top: "Top 10%",
+    date: "September 2026",
+    url: "https://www.kaggle.com/competitions/biohub-cell-tracking-during-development",
+    certificate: "/achievements/kaggle-biohub-bronze.webp",
   },
 ];
 
@@ -1795,7 +1822,11 @@ export const agentFAQ: Record<string, string> = {
   projects:
     `${projects.length} engineering projects — ${projects.map((project) => project.name).join(", ")}. Recent work: IntentSeal (prompt-injection firewall), Abide (permission-bound delegation) and CaseProof (synthetic payment-scam investigation prototype). Each card opens a technical breakdown. Competition work is listed separately under Achievements.`,
   achievements:
-    achievements.map((achievement) => `${achievement.project}: ${achievement.title} at ${achievement.event}, ${achievement.date}. ${achievement.description} ${achievement.approach} Source: ${achievement.github}`).join("\n"),
+    achievements.map((achievement) => `${achievement.project}: ${achievement.title} at ${achievement.event}, ${achievement.date}. ${achievement.description} ${achievement.approach} Source: ${achievement.github}`).join("\n") +
+    (SHOW_KAGGLE
+      ? "\nKaggle medals: " + kaggle.map((k) => `${k.competition}: ${k.medal} medal, ${k.result} (${k.top}), ${k.date}.`).join(" ") +
+        " Kaggriculture was a two-player farming and market simulation; Sankalp built an exact engine wrapper, a replay reconstructor and a seat-swapped evaluation harness that screened about 1,600 agent variants over roughly 75,000 games. That code and its logs are private; the write-up is at /notes/kaggriculture."
+      : ""),
   contact: `Reach Sankalp at ${personal.email} or connect on LinkedIn.`,
   salary: "Open to discussion based on role and scope — best discussed directly with Sankalp.",
   remote: personal.workPreference + ".",

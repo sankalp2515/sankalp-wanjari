@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, BadgeCheck } from "lucide-react";
-import { achievements, credentials } from "@/config/portfolio";
+import { achievements, credentials, kaggle, SHOW_KAGGLE } from "@/config/portfolio";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export default function AchievementsSection() {
@@ -22,15 +22,35 @@ export default function AchievementsSection() {
   const barRef = useRef<HTMLSpanElement>(null);
   const [pin, setPin] = useState(false);
   const [travel, setTravel] = useState(0);
-  const total = achievements.length + credentials.length;
+  const kaggleCard = SHOW_KAGGLE && kaggle.length > 0;
+  const total = achievements.length + credentials.length + (kaggleCard ? 1 : 0);
+  const kgLead = kaggle.find((k) => k.note) ?? kaggle[0];
+  const kgMore = kaggle.filter((k) => k !== kgLead);
 
   // Decide pinning after mount (server renders the scroll-snap row).
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
-    const update = () => setPin(mq.matches && !reduced);
+    // Pin only when a whole card fits under the heading. The pinned frame is
+    // one screen tall with overflow hidden, so on short windows the card
+    // footers (Record / Code / Verify links) were cut off; there the native
+    // swipe row is used instead, which never clips.
+    const fits = () => {
+      const head = outerRef.current?.querySelector<HTMLElement>(".ach3__head");
+      const track = trackRef.current;
+      if (!head || !track) return true;
+      return head.offsetHeight + track.offsetHeight + 72 + 28 + 24 <= window.innerHeight;
+    };
+    let raf = 0;
+    const update = () => { raf = 0; setPin(mq.matches && !reduced && fits()); };
+    const onResize = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
     mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
+    window.addEventListener("resize", onResize, { passive: true });
+    // Off-screen sections skip layout (content-visibility: auto), so the first
+    // measurement can be a placeholder: re-check when the real size arrives.
+    const ro = new ResizeObserver(onResize);
+    if (trackRef.current) ro.observe(trackRef.current);
+    return () => { mq.removeEventListener("change", update); window.removeEventListener("resize", onResize); ro.disconnect(); cancelAnimationFrame(raf); };
   }, [reduced]);
 
   // Reveal each card's numeral once it is mostly on screen (works for both
@@ -111,7 +131,6 @@ export default function AchievementsSection() {
             const image = "image" in a ? a.image : undefined;
             const proofUrl = "proofUrl" in a ? a.proofUrl : undefined;
             const proofLabel = "proofLabel" in a ? a.proofLabel : undefined;
-            const prize = "prize" in a ? a.prize : undefined;
             return (
               <li key={a.id} className={`ach3__card ach3__card--rank${lead ? " is-lead" : ""}${lead && image ? " has-proof" : ""}`}>
                 <div className="ach3__main">
@@ -122,7 +141,7 @@ export default function AchievementsSection() {
                   <p className="ach3__rank" aria-label={a.title}><span className="ach3__rank-num">{a.rank.replace(/\D+$/, "")}</span><sup>{a.rank.replace(/^\d+/, "")}</sup></p>
                   <div className="ach3__body">
                     <h3 className="ach3__title">{a.title}</h3>
-                    <p className="ach3__event">{a.event}{a.date && !a.event.includes(a.date) ? ` · ${a.date}` : ""}{prize ? <span className="ach3__prize">Prize {prize}</span> : null}</p>
+                    <p className="ach3__event">{a.event}{a.date && !a.event.includes(a.date) ? ` · ${a.date}` : ""}</p>
                     <p className="ach3__desc">{a.description}</p>
                     <ul className="ach3__facts">
                       {a.highlights.slice(0, 3).map((h) => <li key={h}>{h}</li>)}
@@ -150,12 +169,47 @@ export default function AchievementsSection() {
               </li>
             );
           })}
+          {kaggleCard && kgLead && (
+            <li className="ach3__card ach3__card--kaggle">
+              <div className="ach3__main">
+                <div className="ach3__top">
+                  <span className="ds-label">Kaggle · Featured simulation</span>
+                  <span className="ach3__idx">{String(achievements.length + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
+                </div>
+                <p className="ach3__rank ach3__rank--top" aria-label={`${kgLead.top}, ${kgLead.result}`}><sup>top</sup><span className="ach3__rank-num">{kgLead.top.replace(/^Top\s*/i, "")}</span></p>
+                <div className="ach3__body">
+                  <h3 className="ach3__title"><span className="ach3__medal ach3__medal--silver" aria-hidden /> {kgLead.medal} medal · {kgLead.competition}</h3>
+                  <p className="ach3__event">{kgLead.result} · {kgLead.date}</p>
+                  <p className="ach3__desc">A two-player, 720-turn market game. I built the evaluation system that picked which agent to submit.</p>
+                  <ul className="ach3__facts">
+                    <li>~1,600 agents screened over ~75,000 simulated games</li>
+                    <li>89,875 replayed game states, zero mismatches</li>
+                    <li>Live ladder rating 600 → 2,260</li>
+                  </ul>
+                  {kgMore.map((k) => (
+                    <p key={k.id} className="ach3__kg-also">
+                      <span className={`ach3__medal ach3__medal--${k.medal.toLowerCase()}`} aria-hidden />
+                      <span>Also <b>{k.medal}</b> · {k.competition.replace(/:.*$/, "")} cell tracking · {k.top.toLowerCase()}</span>
+                      <a href={k.certificate} target="_blank" rel="noopener noreferrer">Certificate <ArrowUpRight size={12} aria-hidden /></a>
+                    </p>
+                  ))}
+                  <div className="ach3__foot">
+                    <span className="ach3__project">Kaggle</span>
+                    <span className="ach3__links">
+                      {kgLead.note && <a href={kgLead.note} className="ach3__link">How I evaluated <ArrowUpRight size={14} aria-hidden /></a>}
+                      <a href={kgLead.certificate} target="_blank" rel="noopener noreferrer" className="ach3__link">Certificate <ArrowUpRight size={14} aria-hidden /></a>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </li>
+          )}
           {credentials.map((c, i) => (
             <li key={c.id} className="ach3__card ach3__card--cred">
               <div className="ach3__main">
                 <div className="ach3__top">
                   <span className="ds-label">Verified credential</span>
-                  <span className="ach3__idx">{String(achievements.length + i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
+                  <span className="ach3__idx">{String(achievements.length + (kaggleCard ? 1 : 0) + i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
                 </div>
                 <div className="ach3__seal" aria-hidden>
                   <svg viewBox="0 0 200 200" className="ach3__seal-ring">

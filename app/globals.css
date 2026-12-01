@@ -2473,7 +2473,7 @@ rect.pmap__hit { fill: transparent; stroke: none; pointer-events: all; }
 /* Status card becomes a caption bar under the reel (the reel's chips use all four corners). */
 .about3__stage .about3__card { position: static; max-width: none; border: 0; border-top: 1px solid var(--os-border); border-radius: 0;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; padding: 16px 24px; background: var(--os-bg-window); backdrop-filter: none; }
-.ach3__card.has-proof .ach3__proof { flex: 0 0 auto; width: min(320px, 36%); aspect-ratio: 1545 / 1931; align-self: center; }
+.ach3__card.has-proof .ach3__proof { flex: 0 0 auto; width: min(320px, 36%); aspect-ratio: 720 / 842; align-self: center; }
 .ach3__card.has-proof .ach3__proof img { object-fit: contain; }
 @media (max-width: 860px) { .ach3__card.has-proof .ach3__proof { width: 100%; max-height: none; } }
 @media (max-width: 860px) {
@@ -3591,3 +3591,24 @@ html[data-pal]:not(#pa):not(#pb) .foot3 { box-shadow: 0 -24px 60px -30px rgba(0,
 .rsig__src:hover { color: var(--os-accent); background: var(--os-bg-window); }
 .rsig__src:hover svg { transform: translate(2px, -2px); }
 .rsig__src:focus-visible { outline: 2px solid var(--os-accent); outline-offset: -2px; }
+
+/* Awards: shorter screens get smaller rank numerals so the pinned row fits
+   (the pin itself now only engages when the cards fit, see AchievementsSection). */
+@media (max-height: 960px) {
+  .ach3.is-pinned .ach3__rank { font-size: clamp(4rem, 11vh, 7rem); margin-top: 14px; }
+  .ach3.is-pinned .ach3__body { padding-top: 14px; }
+  .ach3.is-pinned .ach3__head .ds-h2 { font-size: clamp(2rem, 4.2vw, 3.2rem); }
+}
+/* Kaggle (SHOW_KAGGLE): a regular card. The numeral is "top 3%" (293 of
+   10,148), with the evaluation numbers as its facts and Biohub as one line. */
+.ach3__rank--top { display: flex; align-items: flex-start; gap: .06em; }
+.ach3__rank--top sup { position: static; margin: .3em .08em 0 0; font-size: .26em; text-transform: uppercase; letter-spacing: .08em; }
+.ach3__title .ach3__medal { display: inline-block; vertical-align: .12em; margin: 0 4px 0 0; }
+.ach3__medal { flex: none; width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 0 3px color-mix(in srgb, currentColor 8%, transparent); }
+.ach3__medal--silver { background: radial-gradient(circle at 35% 30%, #ffffff, #b9c1ca 55%, #7d8792); }
+.ach3__medal--bronze { background: radial-gradient(circle at 35% 30%, #f6d2ac, #c98a52 55%, #8a5427); }
+.ach3__card--kaggle .ach3__facts li { padding: 7px 0; }
+.ach3__kg-also { margin: 2px 0 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--os-text-secondary); }
+.ach3__kg-also b { color: var(--os-text); font-weight: 650; }
+.ach3__kg-also a { display: inline-flex; align-items: center; gap: 3px; color: var(--os-text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--os-border); text-underline-offset: 3px; }
+.ach3__kg-also a:hover { text-decoration-color: var(--os-accent); }
