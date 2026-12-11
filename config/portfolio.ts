@@ -246,7 +246,7 @@ export type Diagram = {
 // Ids listed here disappear everywhere: Work, Graph, Product Map, footer,
 // /work/<slug> pages and Helios. Nothing is deleted. To unhide, empty the list.
 // 010 = Assever, 011 = Tasleem.
-export const HIDDEN_PROJECTS: string[] = ["010", "011"];
+export const HIDDEN_PROJECTS: string[] = [];
 
 const allProjects = [
   {
