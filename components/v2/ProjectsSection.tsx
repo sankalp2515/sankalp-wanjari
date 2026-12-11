@@ -79,7 +79,7 @@ export default function ProjectsSection(_props: { variant?: "a" | "b" } = {}) {
       index="02"
       layout="stack"
       kicker="Selected work"
-      title="Three systems, told as the decisions behind them."
+      title={`${["", "One system", "Two systems", "Three systems"][FLAGSHIP.length] ?? `${FLAGSHIP.length} systems`}, told as the decisions behind ${FLAGSHIP.length === 1 ? "it" : "them"}.`}
       subtitle={RIBBON_IN_WORK
         ? "Scroll each one: the problem, the call I made, what it cost, and what it measured. Then every other build turns past on a ring; the one facing you reads out its decision."
         : "Scroll each one: the problem, the call I made, what it cost, and what it measured. Below, every other build carries its decision on the back of the card."}

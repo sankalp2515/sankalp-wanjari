@@ -242,7 +242,13 @@ export type Diagram = {
 // trade-offs, evaluation, deployment. These are NOT case studies —
 // each one opens a "Technical Breakdown" (see `breakdown` below).
 // Product-thinking case studies live in `caseStudies` further down.
-export const projects = [
+// ── HIDDEN PROJECTS (temporary, Dec 2026) ─────────────────────────────────
+// Ids listed here disappear everywhere: Work, Graph, Product Map, footer,
+// /work/<slug> pages and Helios. Nothing is deleted. To unhide, empty the list.
+// 010 = Assever, 011 = Tasleem.
+export const HIDDEN_PROJECTS: string[] = ["010", "011"];
+
+const allProjects = [
   {
     id: "007",
     name: "IntentSeal",
@@ -926,6 +932,7 @@ export const projects = [
     },
   },
 ];
+export const projects = allProjects.filter((p) => !HIDDEN_PROJECTS.includes(p.id));
 
 // Competition work stays separate from the engineering-project catalogue.
 export const achievements = [
@@ -1107,7 +1114,7 @@ export const heroVariants: Record<HeroVariantKey, {
 // line up with the beats via `beats` (seconds). Without it the poster is used.
 export type FilmBeatKey = "problem" | "decision" | "tradeoff" | "outcome";
 // The three builds told as decision films, in order. Others stay in the index.
-export const flagshipIds = ["007", "010", "011"];
+export const flagshipIds = ["007", "010", "011"].filter((id) => !HIDDEN_PROJECTS.includes(id));
 
 export const projectFilms: Record<string, {
   tagline: string;
@@ -1210,7 +1217,7 @@ export const projectProof: Record<string, string> = {
 // routes are the relationships already recorded in `graphLinks` between two
 // projects (plus `mapExtraRoutes`, each sourced from a project's own text).
 // Coordinates are in a 1000 × 620 viewBox.
-export const mapTerritories: { id: string; name: string; blurb: string; path: string; label: [number, number]; projects: { id: string; at: [number, number] }[] }[] = [
+const allMapTerritories: { id: string; name: string; blurb: string; path: string; label: [number, number]; projects: { id: string; at: [number, number] }[] }[] = [
   {
     id: "trust", name: "Trust & safety", blurb: "Keeping agents inside what a person authorised.",
     path: "M70 120 C 140 60, 330 50, 400 110 C 450 160, 430 260, 360 300 C 280 340, 130 320, 80 260 C 40 210, 40 160, 70 120 Z",
@@ -1232,10 +1239,12 @@ export const mapTerritories: { id: string; name: string; blurb: string; path: st
     label: [104, 396], projects: [{ id: "009", at: [170, 460] }, { id: "006", at: [330, 500] }, { id: "011", at: [262, 452] }, { id: "012", at: [200, 540] }],
   },
 ];
-export const mapExtraRoutes: { from: string; to: string; note: string }[] = [
+export const mapTerritories = allMapTerritories.map((t) => ({ ...t, projects: t.projects.filter((p) => !HIDDEN_PROJECTS.includes(p.id)) }));
+const allMapExtraRoutes: { from: string; to: string; note: string }[] = [
   { from: "007", to: "008", note: "Abide builds on IntentSeal's security foundations with an employee-facing delegation experience." },
   { from: "008", to: "010", note: "Assever applies the approve-once checkpoint idea to purchases on Indian commerce and payment rails." },
 ];
+export const mapExtraRoutes = allMapExtraRoutes.filter((r) => !HIDDEN_PROJECTS.includes(r.from) && !HIDDEN_PROJECTS.includes(r.to));
 
 // ── AI RADAR ───────────────────────────────────────────────
 // The labs and companies Sankalp follows. `query` goes into ONE combined
