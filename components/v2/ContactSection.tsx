@@ -139,7 +139,7 @@ export default function ContactSection() {
             </button>
           </Reveal>
           <Reveal delay={0.1}>
-            <InfoCard icon={<MapPin size={16} />} label="LOCATION" value={`${personal.location} · Remote-first`} />
+            <InfoCard icon={<MapPin size={16} />} label="LOCATION" value={`${personal.location} · Open to relocate`} />
           </Reveal>
           <Reveal delay={0.15}>
             <InfoCard icon={<Timer size={16} />} label="NOTICE PERIOD" value={personal.noticePeriod} />

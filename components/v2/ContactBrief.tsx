@@ -56,7 +56,7 @@ export default function ContactBrief() {
 
   const r = ROLES.find((x) => x.id === role)!;
   const head = `${personal.name.replace(" Kailash", "")} · ${r.title}`;
-  const meta = `${personal.location} · notice ${personal.noticePeriod.toLowerCase()} · remote-first or hybrid`;
+  const meta = `${personal.location} · notice ${personal.noticePeriod.toLowerCase()} · open to remote, hybrid or on-site`;
   const bullets = BRIEF[role].map((k) => LINES[k]);
   const briefText = `${head}\n${meta}\n\n${bullets.map((b) => `• ${b}`).join("\n")}\n\nPortfolio: ${social.website}\nEmail: ${personal.email}`;
 
@@ -106,7 +106,7 @@ export default function ContactBrief() {
             <dl className="cbr__facts">
               <div><dt>Reply</dt><dd>Within 24 hours</dd></div>
               <div><dt>Can start</dt><dd>{personal.noticePeriod}</dd></div>
-              <div><dt>Where</dt><dd>{personal.location} · remote-first or hybrid</dd></div>
+              <div><dt>Where</dt><dd>{personal.location} · open to remote, hybrid or on-site</dd></div>
             </dl>
 
             <div className="cbr__actions">

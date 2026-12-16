@@ -19,6 +19,7 @@ import { projects, projectFilms, type FilmBeatKey } from "@/config/portfolio";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import Metric from "./Metric";
+import VeriscopeScene from "./VeriscopeScene";
 
 const BEATS: { key: FilmBeatKey; label: string }[] = [
   { key: "problem", label: "Problem" },
@@ -71,13 +72,15 @@ function Chapter({ p, order, onOpen, pinned }: { p: Project; order: number; onOp
 
   const key = BEATS[beat].key;
   const visual = (
-    <div className={`dfilm__frame ${film.video ? "dfilm__frame--video" : `dfilm__frame--${key}`}`}>
-      {film.video ? (
+    <div className={`dfilm__frame ${film.video || film.scene ? "dfilm__frame--video" : `dfilm__frame--${key}`}`}>
+      {film.scene === "veriscope" ? (
+        <VeriscopeScene beat={key} reduced={reduced} label={`${p.name}: ${BEATS[beat].label.toLowerCase()} — ${film.beats[key]}`} />
+      ) : film.video ? (
         <video ref={videoRef} className="dfilm__media" src={film.video} poster={film.videoPoster ?? p.poster} muted playsInline preload="metadata" aria-label={`${p.name}: ${BEATS[beat].label.toLowerCase()} animation`} />
       ) : (
         <Image src={p.poster} alt={`${p.name} product poster`} fill sizes="(max-width: 900px) 100vw, 58vw" className="dfilm__media" />
       )}
-      {!film.video && <span className="dfilm__scan" aria-hidden />}
+      {!film.video && !film.scene && <span className="dfilm__scan" aria-hidden />}
       <AnimatePresence mode="wait">
         <m.span
           key={key}
@@ -91,7 +94,7 @@ function Chapter({ p, order, onOpen, pinned }: { p: Project; order: number; onOp
         </m.span>
       </AnimatePresence>
       <AnimatePresence>
-        {key === "outcome" && !film.video && (
+        {key === "outcome" && !film.video && !film.scene && (
           <m.div
             className="dfilm__metric"
             initial={reduced ? false : { y: 24, opacity: 0, scale: 0.96 }}
@@ -124,7 +127,9 @@ function Chapter({ p, order, onOpen, pinned }: { p: Project; order: number; onOp
           {/* A still, not autoplay: the server renders this stacked layout
               first on every device, and an autoplaying video here would make
               desktops download all three films before the pinned film mounts. */}
-          <Image src={film.videoPoster ?? p.poster} alt={`${p.name}: ${film.tagline}`} fill sizes="100vw" className="dfilm__media" />
+          {film.scene === "veriscope"
+            ? <VeriscopeScene beat="decision" reduced label={`${p.name}: ${film.tagline}`} />
+            : <Image src={film.videoPoster ?? p.poster} alt={`${p.name}: ${film.tagline}`} fill sizes="100vw" className="dfilm__media" />}
         </div>
         <ol className="dfilm__beats">
           {BEATS.map((b, i) => (

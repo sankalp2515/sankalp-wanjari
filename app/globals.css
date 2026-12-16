@@ -3612,3 +3612,78 @@ html[data-pal]:not(#pa):not(#pb) .foot3 { box-shadow: 0 -24px 60px -30px rgba(0,
 .ach3__kg-also b { color: var(--os-text); font-weight: 650; }
 .ach3__kg-also a { display: inline-flex; align-items: center; gap: 3px; color: var(--os-text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--os-border); text-underline-offset: 3px; }
 .ach3__kg-also a:hover { text-decoration-color: var(--os-accent); }
+
+/* ── Veriscope scene (decision film, code-drawn) ─────────────────────────
+   Base styles are each element's final state; animations play in from
+   hidden with fill-mode both, so reduced motion (.vsc--still) simply drops
+   the animations and the finished picture remains. */
+.vsc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; color: #e9eef2; --vsc-teal: #2DC7B0; --vsc-amber: #F5A623; --vsc-red: #FF5D5D; }
+.vsc text { font-family: var(--font-mono), ui-monospace, monospace; fill: currentColor; }
+.vsc-beat { animation: vsc-in .6s var(--ds-ease) both; }
+.vsc-label { font-size: 20px; letter-spacing: .14em; fill: #8b95a3 !important; }
+.vsc-label--amber { fill: var(--vsc-amber) !important; }
+.vsc-label--teal { fill: var(--vsc-teal) !important; }
+.vsc-caption { font-family: var(--font-display), system-ui, sans-serif !important; font-size: 34px; fill: #f1f4f6 !important; letter-spacing: -.01em; }
+.vsc-card { fill: #141821; stroke: #2a3140; stroke-width: 2; }
+.vsc-ghost { fill: none; stroke: #4a5363; stroke-width: 2.5; stroke-dasharray: 10 10; }
+.vsc-line { fill: #3a4252; }
+.vsc-line--dim { fill: #262c38; }
+.vsc-quote { fill: var(--vsc-teal); opacity: .9; }
+.vsc-chip { fill: #1d2330; stroke-width: 2.5; animation: vsc-pop .5s var(--ds-ease) both; }
+.vsc-chip.is-ok { stroke: var(--vsc-teal); }
+.vsc-chip.is-bad { stroke: var(--vsc-red); }
+.vsc-chiptext { font-size: 22px; font-weight: 600; }
+.vsc-thread { fill: none; stroke-width: 3; stroke-dasharray: 600; animation: vsc-draw 1s var(--ds-ease) both; }
+.vsc-thread.is-ok { stroke: var(--vsc-teal); }
+.vsc-thread.is-bad { stroke: var(--vsc-red); stroke-dasharray: 600; }
+.vsc-verdict { font-size: 22px; letter-spacing: .12em; font-weight: 600; animation: vsc-pop .45s var(--ds-ease) both; }
+.vsc-verdict.is-ok { fill: var(--vsc-teal) !important; }
+.vsc-verdict.is-bad { fill: var(--vsc-red) !important; }
+.vsc-glitch { animation: vsc-glitch .5s steps(2) both; }
+.vsc-scanline { fill: var(--vsc-red); opacity: 0; animation: vsc-scan 1s ease-in-out both; }
+.vsc-wire { fill: none; stroke: #3a4252; stroke-width: 3; }
+.vsc-loop { fill: none; stroke: var(--vsc-amber); stroke-width: 3; stroke-dasharray: 12 12; animation: vsc-dash 1.4s linear infinite; }
+.vsc-node rect { fill: #161b25; stroke: #3d4656; stroke-width: 2; }
+.vsc-node text { font-size: 22px; letter-spacing: .1em; }
+.vsc-node { animation: vsc-pop .5s var(--ds-ease) both; }
+.vsc-node--small text { font-size: 17px; }
+.vsc-node--ship rect { stroke: var(--vsc-teal); }
+.vsc-gate rect { fill: #10221f; stroke: var(--vsc-teal); stroke-width: 3; }
+.vsc-check circle { fill: var(--vsc-teal); animation: vsc-pop .4s var(--ds-ease) both; animation-delay: inherit; }
+.vsc-check text { font-size: 16px; letter-spacing: .08em; }
+.vsc-check { animation: vsc-pop .4s var(--ds-ease) both; }
+.vsc-packet { fill: var(--vsc-teal); filter: drop-shadow(0 0 8px var(--vsc-teal)); }
+.vsc-packet--big { fill: var(--vsc-amber); filter: drop-shadow(0 0 12px var(--vsc-amber)); }
+.vsc-gate--cycle rect { animation: vsc-gate 8s linear infinite; }
+.vsc-flash { font-size: 24px; letter-spacing: .12em; font-weight: 600; opacity: 0; }
+.vsc-flash.is-bad { fill: var(--vsc-red) !important; animation: vsc-flash-bad 8s linear infinite; }
+.vsc-flash.is-ok { fill: var(--vsc-teal) !important; opacity: 1; animation: vsc-flash-ok 8s linear infinite; }
+.vsc-attempt { font-size: 44px; font-weight: 600; letter-spacing: .04em; }
+.vsc-attempt.a1 { opacity: 0; animation: vsc-a1 8s linear infinite; }
+.vsc-attempt.a2 { animation: vsc-a2 8s linear infinite; }
+.vsc-cost { fill: var(--vsc-amber); transform-box: fill-box; transform-origin: left center; animation: vsc-cost 8s linear infinite; }
+.vsc-cell { fill: #1a1f2a; stroke: #2a3140; stroke-width: 2; }
+.vsc-cell.is-before { fill: #4a5363; }
+.vsc-cell.is-after { fill: var(--vsc-teal); animation: vsc-light .45s var(--ds-ease) both; }
+.vsc-big { font-family: var(--font-display), system-ui, sans-serif !important; font-weight: 700; letter-spacing: -.03em; }
+.vsc-big--before { font-size: 96px; fill: #6b7584 !important; }
+.vsc-big--after { font-size: 150px; fill: var(--vsc-teal) !important; animation: vsc-pop .7s var(--ds-ease) 2s both; }
+.vsc-tag rect { fill: none; stroke: #4a5363; stroke-width: 2; }
+.vsc-tag text { font-size: 17px; letter-spacing: .08em; }
+.vsc-tag { animation: vsc-pop .45s var(--ds-ease) both; }
+.vsc--still *, .vsc--still { animation: none !important; }
+.vsc--still .vsc-packet { display: none; }
+.vsc--still .vsc-scanline, .vsc--still .vsc-flash.is-bad, .vsc--still .vsc-attempt.a1 { opacity: 0; }
+@keyframes vsc-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes vsc-pop { from { opacity: 0; transform: translateY(10px); } }
+@keyframes vsc-draw { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+@keyframes vsc-dash { to { stroke-dashoffset: -24; } }
+@keyframes vsc-glitch { 0% { transform: translateX(0); opacity: 1; } 25% { transform: translateX(-6px); opacity: .6; } 50% { transform: translateX(5px); opacity: .9; } 75% { transform: translateX(-3px); opacity: .5; } 100% { transform: none; opacity: .55; } }
+@keyframes vsc-scan { 0% { opacity: .8; transform: translateX(0); } 100% { opacity: 0; transform: translateX(434px); } }
+@keyframes vsc-gate { 0%, 17% { stroke: #3d4656; fill: #161b25; } 18%, 30% { stroke: var(--vsc-red); fill: #2a1416; } 31%, 59% { stroke: #3d4656; fill: #161b25; } 60%, 100% { stroke: var(--vsc-teal); fill: #10221f; } }
+@keyframes vsc-flash-bad { 0%, 17% { opacity: 0; } 18%, 32% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes vsc-flash-ok { 0%, 59% { opacity: 0; } 60%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes vsc-a1 { 0%, 47% { opacity: 1; } 48%, 100% { opacity: 0; } }
+@keyframes vsc-a2 { 0%, 47% { opacity: 0; } 48%, 100% { opacity: 1; } }
+@keyframes vsc-cost { 0% { transform: scaleX(.05); } 30% { transform: scaleX(.3); } 48% { transform: scaleX(.55); } 78%, 100% { transform: scaleX(.8); } }
+@keyframes vsc-light { from { fill: #1a1f2a; transform: scale(.85); transform-box: fill-box; transform-origin: center; } }

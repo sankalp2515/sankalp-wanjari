@@ -335,7 +335,8 @@ function buildGraph(): { nodes: GNode[]; edges: GraphEdge[]; adjacency: Map<stri
   link("p-002", "cap-rag", "built_with", 3, "Retrieval over Qdrant with a verification gate before anything is stated as fact.");
   link("p-002", "cap-agentic", "built_with", 2, "A research loop that plans, retrieves, and re-checks itself instead of answering once.");
   link("p-002", "cap-eval", "validated_by", 2, "Claims are gated on verification, not on model confidence.");
-  link("p-002", "cap-backend", "backend", 2, "FastAPI, PostgreSQL, and Docker carry the pipeline.");
+  link("p-002", "cap-backend", "backend", 2, "Async FastAPI, Redis queues with a dead-letter queue, and Docker Compose carry the pipeline.");
+  link("p-002", "cap-infra", "built_with", 2, "OpenTelemetry, Langfuse and Prometheus trace every call; idempotency keys and token buckets protect the API.");
 
   link("p-003", "cap-finetune", "built_with", 3, "LoRA plus DPO training to make structured outputs schema-faithful.");
   link("p-003", "cap-eval", "validated_by", 2, "Structured-output accuracy is measured, not asserted.");
@@ -352,6 +353,27 @@ function buildGraph(): { nodes: GNode[]; edges: GraphEdge[]; adjacency: Map<stri
   link("p-006", "cap-frontend", "frontend", 3, "This interface: Next.js, TypeScript, and motion engineered for performance.");
   link("p-006", "cap-product", "demonstrates", 3, "The portfolio is itself the product argument — you are inside the proof.");
   link("p-006", "cap-agentic", "built_with", 1, "The concierge and guided tour are agentic surfaces, not scripted popups.");
+
+  link("p-010", "cap-agentic", "demonstrates", 3, "Assever checks every agent purchase proposal against the one order the owner approved.");
+  link("p-010", "cap-eval", "validated_by", 3, "0/144 unsafe purchases on the deployed system vs 36/144 for a budget-only guard, on its own suite.");
+  link("p-010", "cap-backend", "backend", 2, "Money and stock reserved together in PostgreSQL, with hash-chained receipts.");
+  link("p-011", "cap-product", "demonstrates", 3, "Tasleem keeps a screening follow-up open until the evidence exists, with a named clinician as owner.");
+  link("p-011", "cap-backend", "backend", 2, "A deterministic case core with HL7 v2 and FHIR connectors, an audit log and an outbox.");
+  link("p-011", "cap-eval", "validated_by", 2, "Measured on 2,000 synthetic journeys against a status-only monitor, alert volume published.");
+  link("p-012", "cap-agentic", "built_with", 2, "AI with read-only tools investigates missing clips; rules decide what money moves.");
+  link("p-012", "cap-eval", "validated_by", 2, "Gemini read buyer messages 25/30 vs a keyword baseline's 15/30, and chose actions 17/20 vs rules 20/20.");
+  link("p-013", "cap-agentic", "built_with", 2, "An agent writes the patch; a separate verifier grades it.");
+  link("p-013", "cap-eval", "validated_by", 3, "Verified, rejected and inconclusive runs are all published.");
+  link("p-015", "cap-agentic", "built_with", 3, "A bounded repair loop: reproduce, research official evidence, patch, then pass protected tests and an audit.");
+  link("p-015", "cap-devplat", "built_with", 2, "A developer tool that repairs broken API adapters with cited evidence.");
+  link("p-016", "cap-rag", "built_with", 2, "Graph retrieval: Cypher path queries over Kepler's detector find sources a sky search cannot.");
+  link("p-016", "cap-eval", "validated_by", 3, "257 of 272 published sources named, 0 of 2,741 confirmed planets flagged, and a preregistered agent comparison.");
+  link("p-016", "cap-agentic", "built_with", 2, "Read-only MCP tools: Claude recovered 18 of 20 published sources with them vs 8 with web search.");
+  link("p-016", "cap-devplat", "built_with", 1, "The same graph runs in the CLI, the MCP tools and in the browser through WebAssembly.");
+  link("p-017", "cap-product", "demonstrates", 3, "Speak Up gives people with ALS replies at conversation speed while the speaker keeps the choice.");
+  link("p-017", "cap-infra", "built_with", 3, "Hybrid inference routed by frequency and privacy: Gemini Nano on the device, cloud Gemini only if allowed.");
+  link("p-017", "cap-frontend", "frontend", 2, "React app with switch scanning, dwell selection and a webcam head pointer; axe audit 0 violations.");
+  link("p-017", "cap-backend", "backend", 2, "Firestore security rules as the API, Cloud Functions and Cloud Messaging for Help alerts.");
 
   // 5. Research → capability, and research → the work it stands behind.
   link("paper-001", "cap-finetune", "research", 2, "Sequence modelling with LSTMs — the groundwork for later model-training work.");

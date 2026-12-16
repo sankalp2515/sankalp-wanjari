@@ -64,7 +64,7 @@ export default function AboutStory() {
           <dl className="abs__facts">
             <div><dt>Based in</dt><dd>{personal.location}</dd></div>
             <div><dt>Can start</dt><dd>{personal.noticePeriod}</dd></div>
-            <div><dt>Works</dt><dd>Remote-first or hybrid; Bangalore on-site for the right role</dd></div>
+            <div><dt>Works</dt><dd>{personal.workPreference}</dd></div>
             <div><dt>Studied</dt><dd>{education.degree.school}, AI/ML honours · BITSoM, product management with GenAI</dd></div>
           </dl>
 

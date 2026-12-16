@@ -42,14 +42,14 @@ My teammates know me as a problem solver who enjoys simplifying complexity and a
   availabilityStatus: "active" as "active" | "passive" | "unavailable",
   noticePeriod: "Immediate to 2 weeks",
   location: "Maharashtra, India",
-  workPreference: "Remote-first or hybrid; open to Bangalore on-site for the right role",
+  workPreference: "Open to remote, hybrid or on-site roles across India and abroad",
   targetRoles: "AI Engineer, AI Product Manager, or hybrid AI PM/Engineer roles",
 
   email: "sankalpwanjari1625@gmail.com",
   phone: "+91 90118 12149",
   // Exact Git filename case matters on Linux; npm run build verifies it.
   resumeUrl: "/sankalp-wanjari-resume.pdf",
-  resumeUpdated: "November 2026",
+  resumeUpdated: "December 2026",
   profilePhoto: "/profile_pic_2.png",
 
   // ── Hero (APM redesign) ───────────────────────────────────
@@ -123,6 +123,13 @@ export const skills = [
   { name: "Transformers", core: true, category: "AI/ML" },
   { name: "Synthetic Data Generation", core: false, category: "AI/ML" },
   { name: "LLM Guardrails", core: false, category: "AI/ML" },
+  { name: "Multi-Agent Systems", core: true, category: "AI/ML" },
+  { name: "Tool Calling & MCP", core: true, category: "AI/ML" },
+  { name: "Prompt-Injection Defense", core: true, category: "AI/ML" },
+  { name: "Hybrid Search & Reranking", core: false, category: "AI/ML" },
+  { name: "PII Masking", core: false, category: "AI/ML" },
+  { name: "On-Device AI (Gemini Nano)", core: false, category: "AI/ML" },
+  { name: "Graph Retrieval (Neo4j, Cypher)", core: false, category: "AI/ML" },
   // Engineering & MLOps
   { name: "FastAPI", core: true, category: "Engineering" },
   { name: "Docker", core: true, category: "Engineering" },
@@ -137,6 +144,13 @@ export const skills = [
   { name: "Langfuse", core: false, category: "Engineering" },
   { name: "Grafana", core: false, category: "Engineering" },
   { name: "Prometheus", core: false, category: "Engineering" },
+  { name: "OpenTelemetry", core: false, category: "Engineering" },
+  { name: "Google Cloud (Cloud Run, Vertex AI)", core: false, category: "Engineering" },
+  { name: "Firebase", core: false, category: "Engineering" },
+  { name: "Azure", core: false, category: "Engineering" },
+  { name: "C# / .NET", core: false, category: "Engineering" },
+  { name: "SQL Server", core: false, category: "Engineering" },
+  { name: "Accessibility (WCAG)", core: false, category: "Engineering" },
   // Product
   { name: "AI System Design", core: true, category: "Product" },
   { name: "Market Research", core: true, category: "Product" },
@@ -247,6 +261,12 @@ export type Diagram = {
 // /work/<slug> pages and Helios. Nothing is deleted. To unhide, empty the list.
 // 010 = Assever, 011 = Tasleem.
 export const HIDDEN_PROJECTS: string[] = [];
+
+// ── PAUSED DEMOS (Dec 2026) ── these hosted demos are down (cloud credits or
+// quota ended). Their "Open demo" buttons are hidden so nobody clicks into an
+// error page; code, posters and films stay. Remove an id once its demo is back.
+// 010 Assever, 008 Abide, 009 CaseProof, 013 AutoML Autopilot.
+export const PAUSED_DEMOS: string[] = ["010", "008", "009", "013"];
 
 const allProjects = [
   {
@@ -500,22 +520,23 @@ const allProjects = [
   },
   {
     id: "002",
-    name: "Autonomous AI Research System",
-    shortName: "research_system",
+    name: "Veriscope",
+    shortName: "veriscope",
     description:
-      "Verification-gated research assistant that quote-matches and NLI-checks every generated claim against its source — making fabricated citations structurally impossible rather than probabilistically unlikely.",
+      "A multi-agent research platform where no answer ships without evidence: every claim is quote-matched, NLI-checked and citation-resolved, and a failed check sends the agents back to research instead of out to the reader.",
     longDescription:
-      "Built a 7-node LangGraph multi-agent pipeline with hybrid RAG (BM25 + dense retrieval + RRF fusion + cross-encoder re-ranking). Every generated claim is immediately quote-matched and NLI-checked against its cited source. CI-gated groundedness evaluation framework makes hallucination a build-breaking condition. Deployed across FastAPI, Next.js, Qdrant, Redis, PostgreSQL with Prometheus and Langfuse observability.",
-    stack: ["Python", "FastAPI", "LangGraph", "Qdrant", "Docker", "PostgreSQL"],
+      "Built a 9-node LangGraph pipeline on async FastAPI that plans, researches, drafts and replans when its citation check fails, with per-node checkpoints, crash-resume, a dead-letter queue after 3 attempts and multi-provider failover. Hybrid RAG (BM25, Qdrant dense vectors, reciprocal-rank fusion, cross-encoder reranking) feeds a validation gate that requires an exact quote, NLI entailment and a resolvable citation for every claim; PII is masked before any text reaches an LLM provider or a log. Exposed as 5 MCP tools for other agents.",
+    stack: ["Python", "FastAPI", "LangGraph", "Qdrant", "Redis", "Docker"],
     category: "RAG & Research",
     status: "DEPLOYED",
     impact: "HIGH",
     highlights: [
-      ">85% retrieval relevance via hybrid RAG + RRF fusion",
-      "Zero fabricated citations — enforced as a CI gate, not a heuristic",
-      "NLI-check on every claim before it leaves the pipeline",
-      "7-node LangGraph with crash-recovery & replan-on-insufficient-evidence",
-      "Langfuse + Prometheus observability across the full stack",
+      "Recall on 30 previously missed evidence cells raised from 36.7% to 86.7% with hybrid retrieval",
+      "Validation gate: exact-quote match, NLI entailment and citation resolution on every claim",
+      "9-node LangGraph with checkpoints, crash-resume, replan-on-failed-check and a dead-letter queue",
+      "PII masked before text reaches LLM providers or logs",
+      "OpenTelemetry, Langfuse and Prometheus tracing; idempotency keys, backpressure and token buckets",
+      "5 MCP tools, an eval gate in CI and 400+ backend tests",
     ],
     github: "https://github.com/sankalp2515/Autonomous-Research-Agent-Multi-ai-agent", // TODO: replace with the actual repo URL
     liveUrl: "",
@@ -527,13 +548,13 @@ const allProjects = [
       problem:
         "LLM research assistants hallucinate citations — they confidently cite papers that don't exist, or attribute claims to the wrong source. Post-deployment detection is too late: the research is already written, shared, and acted upon. The standard 'be careful' prompt instruction has near-zero effect at scale.",
       approach:
-        "Built verification-first: every claim generated is immediately quote-matched and NLI-checked against its cited source before the pipeline proceeds. Hybrid RAG (BM25 + dense retrieval + RRF fusion + cross-encoder reranking + contextual embeddings) with a 4-provider LLM router (throttling, caching, fallback chains) maximises retrieval quality. A CI-gated groundedness eval framework enforces ≥98% claim support on a frozen golden test set — making hallucination a build-breaking condition.",
+        "Built verification-first: every claim generated is immediately quote-matched and NLI-checked against its cited source before the pipeline proceeds. Hybrid RAG (BM25 + dense retrieval + RRF fusion + cross-encoder reranking + contextual embeddings) with multi-provider failover maximises retrieval quality. An eval gate in CI makes unsupported claims a build-breaking condition, and PII is masked before any text reaches a provider or a log.",
       results: [
-        ">85% retrieval relevance on evaluation set via hybrid RAG + cross-encoder reranking",
-        "Zero fabricated citations, verified against source text on every claim before it ships",
-        "≥98% claim support on frozen golden test set — CI gate blocks any regression",
-        "7-node LangGraph pipeline with token budgets, crash-recovery, replan-on-insufficient-evidence",
-        "Full observability: FastAPI + Next.js + Qdrant + Redis + PostgreSQL + Prometheus + Langfuse",
+        "Recall on 30 previously missed evidence cells: 36.7% → 86.7% after adding BM25, Qdrant dense vectors, reciprocal-rank fusion and cross-encoder reranking",
+        "Unsupported answers blocked by a validation gate: exact-quote match, NLI entailment and citation resolution",
+        "9-node LangGraph pipeline with per-node checkpoints, crash-resume, a dead-letter queue after 3 attempts and multi-provider failover",
+        "Every API call, LLM call, Redis queue step and worker node traced with OpenTelemetry, Langfuse and Prometheus",
+        "Shipped with Docker Compose and GitHub Actions CI/CD (backend, security, Docker and deploy jobs), an eval gate and 400+ backend tests",
       ],
       lessons:
         "A system that 'usually' doesn't hallucinate will hallucinate exactly when it matters most. So I stopped trying to reduce the rate and instead made fabrication impossible to ship: every claim gets checked before it leaves the pipeline, and CI blocks the build if it isn't.",
@@ -931,8 +952,93 @@ const allProjects = [
       role: "See the repository for contributors and scope.",
     },
   },
+  {
+    id: "016",
+    name: "Phantom",
+    shortName: "phantom",
+    description:
+      "A graph engine that finds which star really caused a planet-like signal: it walks Kepler's detector as a graph and finds look-alike sources that sky searches structurally cannot see.",
+    longDescription:
+      "Kepler recorded a planet-like dip on one star whose real source was another star almost half a degree away. On the sky they look unrelated; on the detector they share a column in all four seasons. Phantom models the detector in Relate by Neo4j: stars link to the columns they landed on each season, columns link to neighbours, stars link to their signals. Cypher quantified-path queries follow those routes, check signal timing and source brightness, and rank plausible sources with the evidence and its limits. The browser runs the same queries locally in Relate WebAssembly with no model or API key, and read-only MCP tools give agents the same answers.",
+    stack: ["Neo4j Relate", "Cypher", "Python", "WebAssembly", "MCP", "Playwright"],
+    category: "Graph Data",
+    status: "LIVE",
+    impact: "HIGH",
+    highlights: [
+      "Of 272 published contaminations that came through the detector or optics, every sky-cone search tested found 0; Phantom names the published source in 257",
+      "Average review shortlist cut from 22.27 to 3.29 stars across 1,567 historical Kepler cases",
+      "Flags an outside source on 0 of 2,741 confirmed Kepler planets",
+      "Six follow-up leads among 5,219 open TESS candidates; on TOI-3063.01, alternating depths of 7.3 and 5.4 ppt support the binary hypothesis",
+      "Preregistered agent test: Claude recovered 18 of 20 published sources with Phantom's MCP tools vs 8 with web search",
+    ],
+    github: "https://github.com/sankalp2515/phantom",
+    liveUrl: "https://sankalp2515.github.io/phantom/app.html?ex=column",
+    preview: "",
+    poster: "/projects/phantom/poster.webp",
+    diagrams: [],
+    year: "2026",
+    breakdown: {
+      problem:
+        "An observer deciding where to spend the next night of telescope time needs to know which star actually dimmed. A sky search only asks what is nearby on the sky, so a source that reached the target through the detector, in the same column a season later, is invisible to it.",
+      approach:
+        "Model the instrument, not just the sky. Stars, detector columns and signals become a graph; one quantified-path pattern expresses \"same column, next season\", which a cone search cannot. A source is ranked only when timing, a physical route and enough brightness to explain the dip all agree; missing coverage and ambiguous matches get explicit verdicts. Single-file graphs (phantom.rl, tess.rl) serve the CLI, the MCP tools and the in-browser WebAssembly engine, with parity checks between them.",
+      results: [
+        "Detector and optical routes: 257 of 272 published sources named, where every tested sky-cone search found 0",
+        "Shortlist 22.27 → 3.29 stars on 1,567 historical cases (retrospective agreement with published labels, not a new discovery rate)",
+        "0 of 2,741 confirmed planets flagged, checked against NASA dispositions the engine never sees",
+        "TESS screen of 5,219 candidates: six follow-up leads, each still a lead until an observation identifies the star that dims",
+      ],
+      lessons:
+        "The useful output is an observation someone can plan: which source to check, when, and what evidence to compare, with the uncertainty stated plainly.",
+      role: "Relate by Neo4j hackathon build: graph model, Cypher queries, evaluation, MCP tools and the in-browser engine.",
+    },
+  },
+  {
+    id: "017",
+    name: "Speak Up",
+    shortName: "speakup",
+    description:
+      "Replies at conversation speed for people with ALS: it hears what was said and drafts four replies in the speaker's own words in about two seconds, on their own laptop, and never speaks without their tap.",
+    longDescription:
+      "People with ALS type at under 10 words a minute while conversation runs at about 150, so a five-word answer takes about 30 seconds. Speak Up listens to the partner, and Gemini Nano on the laptop drafts four replies grounded in lines the speaker has said before. The speaker picks the meaning first (Yes, No, Not now, Joke), so the model never chooses for them. Firebase AI Logic hybrid inference routes each task by frequency and privacy: drafts stay on the device, cloud Gemini runs only when the speaker allows it, and a phrase bank answers when no model can. Help alerts caregivers through Cloud Messaging even with the app closed.",
+    stack: ["TypeScript", "React", "Firebase AI Logic", "Gemini Nano", "Firestore", "Cloud Functions", "MediaPipe"],
+    category: "Assistive AI",
+    status: "LIVE",
+    impact: "HIGH",
+    highlights: [
+      "Four replies in about two seconds on the device (2.2 to 2.5 s measured through the Firebase SDK)",
+      "Conversations never leave the laptop; cloud Gemini only with the speaker's permission",
+      "Fallback ladder: on-device model → cloud (if allowed) → the speaker's own phrase bank → keyboard",
+      "Intent-first: the speaker taps the meaning before any draft, so the AI never chooses for them",
+      "119 unit tests and 22 Firestore security-rules tests; axe audit with 0 violations",
+      "Touch, one-switch scanning, dwell selection and a webcam head pointer (MediaPipe on device)",
+    ],
+    github: "https://github.com/sankalp2515/speak-up",
+    liveUrl: "https://speakup-als.web.app",
+    preview: "",
+    poster: "/projects/speakup/poster.webp",
+    diagrams: [],
+    year: "2026",
+    breakdown: {
+      problem:
+        "Typing with eyes, a switch or a weak hand runs at under 10 words a minute; conversation runs at about 150. By the time a short reply is typed the moment has passed, families stop asking, and chatbots answer in someone else's words on someone else's server.",
+      approach:
+        "Make hybrid inference the product: route every task by how often it happens and how private it is. Reply drafts, hundreds a day, run only on the device; style profiles and phrase packs, a few a month, run in the cloud and are written by a caregiver. A zero-dependency TypeScript core owns the fallback ladder, latest-wins scheduling, circuit breakers, a client cloud budget and schema-validated output. Firestore security rules are the API: deny by default, role-based caregiver access, content-free counters.",
+      results: [
+        "2.2 to 2.5 s per set of four on-device replies, with drafting started when the partner pauses",
+        "No conversation text stored anywhere off the laptop; speakers can export or erase everything",
+        "119 unit tests, 22 security-rules tests on the emulator in CI, axe audit with 0 violations",
+        "Fixed a cold-start bug where a loading Gemini Nano tripped the circuit breaker and sent the first replies to the cloud",
+      ],
+      lessons:
+        "Speed was not the hard part; trust was. Letting the speaker choose the meaning first, and marking where every reply came from, is what keeps the words theirs.",
+      role: "Firebase hackathon build: product, hybrid-inference engine, security rules, accessibility modes and the caregiver console.",
+    },
+  },
 ];
-export const projects = allProjects.filter((p) => !HIDDEN_PROJECTS.includes(p.id));
+export const projects = allProjects
+  .filter((p) => !HIDDEN_PROJECTS.includes(p.id))
+  .map((p) => (PAUSED_DEMOS.includes(p.id) ? { ...p, liveUrl: "", status: p.status === "LIVE" ? "DEPLOYED" : p.status } : p));
 
 // Competition work stays separate from the engineering-project catalogue.
 export const achievements = [
@@ -1079,6 +1185,8 @@ export const projectDimensions: Record<string, ProjectDimensions> = {
   "004": { businessImpact: 0.5, architectureDepth: 0.7, codeCraft: 0.8, novelty: 0.75 },
   "005": { businessImpact: 0.75, architectureDepth: 0.75, codeCraft: 0.8, novelty: 0.6 },
   "006": { businessImpact: 0.65, architectureDepth: 0.6, codeCraft: 0.7, novelty: 1.0 },
+  "016": { businessImpact: 0.6, architectureDepth: 0.9, codeCraft: 0.9, novelty: 1.0 },
+  "017": { businessImpact: 0.9, architectureDepth: 0.9, codeCraft: 0.9, novelty: 0.9 },
 };
 
 export type HeroVariantKey = "vision" | "outcome" | "architecture" | "builder";
@@ -1114,7 +1222,7 @@ export const heroVariants: Record<HeroVariantKey, {
 // line up with the beats via `beats` (seconds). Without it the poster is used.
 export type FilmBeatKey = "problem" | "decision" | "tradeoff" | "outcome";
 // The three builds told as decision films, in order. Others stay in the index.
-export const flagshipIds = ["007", "010", "011"].filter((id) => !HIDDEN_PROJECTS.includes(id));
+export const flagshipIds = ["007", "002", "010"].filter((id) => !HIDDEN_PROJECTS.includes(id));
 
 export const projectFilms: Record<string, {
   tagline: string;
@@ -1123,6 +1231,8 @@ export const projectFilms: Record<string, {
   video?: string;
   videoPoster?: string;
   segments?: Record<FilmBeatKey, [number, number]>;
+  /** A live, code-drawn scene instead of a video (no download, scroll-synced). */
+  scene?: "veriscope";
 }> = {
   "007": {
     video: "/motion/intentseal.mp4",
@@ -1149,6 +1259,17 @@ export const projectFilms: Record<string, {
       outcome: "On the deployed system: 0/144 unsafe purchases vs 36/144 for a budget-only guard, while completing more tasks (126 vs 92). Our own suite, stated as such.",
     },
     metric: { value: "0/144", label: "unsafe purchases on the deployed system" },
+  },
+  "002": {
+    scene: "veriscope",
+    tagline: "A research agent that has to prove every sentence",
+    beats: {
+      problem: "Research agents write fluent answers with citations that point nowhere, or to a source that never says the claim. The reader can't tell which sentence to trust.",
+      decision: "No claim ships without evidence. A validation gate needs an exact quote, NLI entailment and a resolvable citation; a failed check sends the agents back to research.",
+      tradeoff: "Replanning costs time and tokens, so a hard question can take several loops. After 3 failed attempts the job goes to a dead-letter queue instead of guessing.",
+      outcome: "Hybrid retrieval raised recall on 30 previously missed evidence cells from 36.7% to 86.7%. Exposed as 5 MCP tools, with an eval gate and 400+ backend tests.",
+    },
+    metric: { value: "86.7%", label: "recall on 30 previously missed evidence cells (was 36.7%)" },
   },
   "011": {
     video: "/motion/tasleem.mp4",
@@ -1202,7 +1323,7 @@ export const projectProof: Record<string, string> = {
   "008": "0/28 attacks · 26/26 tasks · 0.38 questions per task",
   "009": "Approval bound to one case revision · 51 cloud checks",
   "001": "132 automated tests · 6-provider fallback",
-  "002": "0 fabricated citations, enforced in CI",
+  "002": "36.7% → 86.7% recall on missed evidence",
   "003": "Schema compliance 25% → 99%",
   "004": "Fully offline · $0 API cost",
   "005": "Schema-only to the LLM · 3-layer SQL guard",
@@ -1210,6 +1331,8 @@ export const projectProof: Record<string, string> = {
   "012": "Message reading 25/30 vs keyword 15/30",
   "013": "3 verified · 1 rejected · 1 inconclusive",
   "015": "0/5 → 5/5 tests · 20/20 audit",
+  "016": "257 of 272 sources found where sky search found 0",
+  "017": "4 replies in ~2 s · on device · 0 axe violations",
 };
 
 // ── PRODUCT MAP (the Graph button's default view) ─────────
@@ -1226,7 +1349,7 @@ const allMapTerritories: { id: string; name: string; blurb: string; path: string
   {
     id: "agents", name: "Agents & research", blurb: "Multi-agent systems that plan, check and repair their own work.",
     path: "M520 70 C 620 30, 820 40, 900 110 C 960 170, 930 270, 840 300 C 740 330, 590 310, 530 250 C 480 200, 470 110, 520 70 Z",
-    label: [560, 78], projects: [{ id: "001", at: [640, 160] }, { id: "002", at: [790, 220] }, { id: "013", at: [700, 260] }, { id: "015", at: [830, 150] }],
+    label: [560, 78], projects: [{ id: "001", at: [640, 160] }, { id: "002", at: [790, 220] }, { id: "013", at: [700, 260] }, { id: "015", at: [830, 150] }, { id: "016", at: [880, 262] }],
   },
   {
     id: "platform", name: "LLM platform", blurb: "The infrastructure under the products: fine-tuning, local models, tooling.",
@@ -1234,9 +1357,9 @@ const allMapTerritories: { id: string; name: string; blurb: string; path: string
     label: [570, 378], projects: [{ id: "003", at: [630, 450] }, { id: "004", at: [780, 430] }, { id: "005", at: [720, 530] }],
   },
   {
-    id: "product", name: "Product & finance", blurb: "Workflows for real users with real money at stake.",
+    id: "product", name: "Product & people", blurb: "Workflows for real users, where a wrong answer costs money, care or a voice.",
     path: "M80 380 C 160 340, 360 345, 420 400 C 470 450, 450 540, 370 575 C 280 610, 140 590, 90 530 C 50 480, 40 420, 80 380 Z",
-    label: [104, 396], projects: [{ id: "009", at: [170, 460] }, { id: "006", at: [330, 500] }, { id: "011", at: [262, 452] }, { id: "012", at: [200, 540] }],
+    label: [104, 396], projects: [{ id: "009", at: [170, 460] }, { id: "006", at: [330, 500] }, { id: "011", at: [262, 452] }, { id: "012", at: [200, 540] }, { id: "017", at: [310, 562] }],
   },
 ];
 export const mapTerritories = allMapTerritories.map((t) => ({ ...t, projects: t.projects.filter((p) => !HIDDEN_PROJECTS.includes(p.id)) }));
@@ -1823,13 +1946,13 @@ export const agentFAQ: Record<string, string> = {
   experience:
     "3 years at FIS Global — 6 months as IT Trainee, then Implementation Conversion Analyst (Software Engineer) building data pipelines, LLM tools, and enterprise systems. Earlier: Data Analyst Intern at Suven Consultants (2020). Now specialising in Agentic AI, RAG, and LLM infrastructure.",
   skills:
-    "Core: Python, LangGraph, FastAPI, RAG systems, LLM Evaluation. Also strong in Docker, Qdrant, Redis, PostgreSQL, TypeScript, Next.js.",
+    "Core: Python, LangGraph, multi-agent systems, tool calling and MCP, RAG with hybrid search and reranking, LLM evaluation, prompt-injection defense, FastAPI. Also: Docker, Qdrant, Redis, PostgreSQL, OpenTelemetry, Google Cloud, Azure, Firebase, Neo4j/Cypher, C#/.NET, TypeScript, Next.js.",
   education:
     "B.E. Computer Engineering with Honors in AI/ML from IIIT Pune (CGPA 8.54), plus an executive certification in Product Management using Generative AI & Agentic AI from BITSoM.",
   research:
     "Two published papers in TIJER International Research Journal (2023): 'Music Generation Using LSTM Model' and 'Automated HTML Code Generation on Sketch Images' (YOLOv5 + OCR). Both PDFs are linked in the Research section.",
   projects:
-    `${projects.length} engineering projects — ${projects.map((project) => project.name).join(", ")}. Recent work: IntentSeal (prompt-injection firewall), Abide (permission-bound delegation) and CaseProof (synthetic payment-scam investigation prototype). Each card opens a technical breakdown. Competition work is listed separately under Achievements.`,
+    `${projects.length} engineering projects — ${projects.map((project) => project.name).join(", ")}. Featured: IntentSeal (prompt-injection firewall), Veriscope (multi-agent research with verified RAG) and Assever (purchase integrity for AI agents). Recent: Phantom (graph engine that finds the real source of planet-like signals, built on Neo4j) and Speak Up (on-device replies for people with ALS, Firebase AI Logic). Each card opens a technical breakdown. Competition work is listed separately under Achievements.`,
   achievements:
     achievements.map((achievement) => `${achievement.project}: ${achievement.title} at ${achievement.event}, ${achievement.date}. ${achievement.description} ${achievement.approach} Source: ${achievement.github}`).join("\n") +
     (SHOW_KAGGLE

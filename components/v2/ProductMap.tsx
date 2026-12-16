@@ -103,7 +103,7 @@ export default function ProductMap({ onClose, onOpen3D }: { onClose: () => void;
 
       <div className="pmap__body">
         <div className="pmap__canvas">
-          <svg viewBox="0 0 1000 620" className="pmap__svg" role="group" aria-label="Map: four territories, nine projects, and the routes between them">
+          <svg viewBox="0 0 1000 620" className="pmap__svg" role="group" aria-label={`Map: four territories, ${projects.length} projects, and the routes between them`}>
             <defs>
               <pattern id="pmap-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" className="pmap__dot-grid" /></pattern>
             </defs>

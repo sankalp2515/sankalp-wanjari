@@ -89,7 +89,7 @@ const CTA_CATALOG = [
   { id: "fitcheck", desc: "open the AI chat to run a job-description fit check" },
   { id: "tour", desc: "start the 45s AI-guided tour" },
   { id: "case:001", desc: "open the AutoML Orchestrator technical breakdown (10-agent LangGraph)" },
-  { id: "case:002", desc: "open the Autonomous AI Research System technical breakdown (RAG, verification)" },
+  { id: "case:002", desc: "open the Veriscope technical breakdown (verified RAG, multi-agent research)" },
   { id: "case:003", desc: "open the Live Portfolio OS technical breakdown (this site)" },
   { id: "nav:arc", desc: "scroll to the career/experience section" },
   { id: "nav:education", desc: "scroll to education & certifications" },
@@ -180,7 +180,7 @@ export default function NudgeLayer() {
       }, "Run a fit check", <Sparkles size={11} aria-hidden />);
       case "tour":     return go(() => tour(), "Start the tour", <Play size={11} aria-hidden />);
       case "case:001": return go(() => window.dispatchEvent(new CustomEvent("stage:case", { detail: "001" })), "AutoML breakdown", <ArrowUpRight size={11} aria-hidden />);
-      case "case:002": return go(() => window.dispatchEvent(new CustomEvent("stage:case", { detail: "002" })), "Research system breakdown", <ArrowUpRight size={11} aria-hidden />);
+      case "case:002": return go(() => window.dispatchEvent(new CustomEvent("stage:case", { detail: "002" })), "Veriscope breakdown", <ArrowUpRight size={11} aria-hidden />);
       case "case:003": return go(() => window.dispatchEvent(new CustomEvent("stage:case", { detail: "003" })), "This site's breakdown", <ArrowUpRight size={11} aria-hidden />);
       case "nav:arc":       return go(() => window.dispatchEvent(new CustomEvent("stage:nav", { detail: "arc" })), "Career timeline", <ArrowUpRight size={11} aria-hidden />);
       case "nav:education": return go(() => window.dispatchEvent(new CustomEvent("stage:nav", { detail: "education" })), "Education & certs", <ArrowUpRight size={11} aria-hidden />);
