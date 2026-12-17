@@ -29,7 +29,8 @@ import RecordSection from "./RecordSection";
 import { MERGE_RECORD, MARQUEE_BACK, CONTACT_LETTER, ABOUT_STORY, CONTACT_BRIEF } from "@/config/premiumPass";
 import AboutStory from "./AboutStory";
 import FirewallPlayground from "./FirewallPlayground";
-import { AWARD_FIREWALL } from "@/config/awardPass";
+import { AWARD_FIREWALL, AWARD_SCREENING } from "@/config/awardPass";
+import ScreeningRoom from "./ScreeningRoom";
 import ContactBrief from "./ContactBrief";
 import ContactLetter from "./ContactLetter";
 import LogoMarquee from "./LogoMarquee";
@@ -44,6 +45,7 @@ export default function Story() {
       <S><ProofStrip /></S>
       <S><DecisionsSection /></S>
       <S><ProjectsSection /></S>
+      {AWARD_SCREENING && <S><ScreeningRoom /></S>}
       {AWARD_FIREWALL && <S><FirewallPlayground /></S>}
       <S><CaseStudiesSection /></S>
       <S><RadarSection /></S>

@@ -1231,8 +1231,6 @@ export const projectFilms: Record<string, {
   video?: string;
   videoPoster?: string;
   segments?: Record<FilmBeatKey, [number, number]>;
-  /** A live, code-drawn scene instead of a video (no download, scroll-synced). */
-  scene?: "veriscope";
 }> = {
   "007": {
     video: "/motion/intentseal.mp4",
@@ -1261,7 +1259,10 @@ export const projectFilms: Record<string, {
     metric: { value: "0/144", label: "unsafe purchases on the deployed system" },
   },
   "002": {
-    scene: "veriscope",
+    video: "/motion/veriscope.mp4",
+    videoPoster: "/motion/veriscope-poster.webp",
+    // Its own film (motion/veriscope-film.mjs): four 4 s scenes, not 2.5 s.
+    segments: { problem: [0, 3.95], decision: [4, 7.95], tradeoff: [8, 11.95], outcome: [12, 15.95] },
     tagline: "A research agent that has to prove every sentence",
     beats: {
       problem: "Research agents write fluent answers with citations that point nowhere, or to a source that never says the claim. The reader can't tell which sentence to trust.",
@@ -1314,6 +1315,25 @@ export const projectFilms: Record<string, {
 
 // Projects kept in the data (Helios can still discuss them) but not shown in
 // the Work section's project wall.
+// ── DEMO REEL (Screening Room) ─────────────────────────────
+// Real recordings of the running software. `trailer` is a 6.6 s muted cut
+// (three shots, public/demos, < 0.7 MB each) that plays only on screen;
+// the full film loads from YouTube or Drive only when someone presses play.
+export type DemoWatch = { kind: "youtube" | "drive"; id: string };
+type Demo = { id: string; title: string; trailer: string; poster: string; length: string; watch: DemoWatch };
+const allDemos: Demo[] = [
+  { id: "002", title: "Veriscope", trailer: "/demos/veriscope.mp4", poster: "/demos/veriscope.webp", length: "3:41", watch: { kind: "drive", id: "16LLaQyF24lH6XhGp-4BXotMkbENNPsgt" } },
+  { id: "010", title: "Assever", trailer: "/demos/assever.mp4", poster: "/demos/assever.webp", length: "2:00", watch: { kind: "drive", id: "138Z4cQO4L0pqhTae7qkGqln9Cfb6o4Xe" } },
+  { id: "016", title: "Phantom", trailer: "/demos/phantom.mp4", poster: "/demos/phantom.webp", length: "1:53", watch: { kind: "youtube", id: "7nRqfOF4U7s" } },
+  { id: "017", title: "Speak Up", trailer: "/demos/speakup.mp4", poster: "/demos/speakup.webp", length: "2:28", watch: { kind: "youtube", id: "288fQJSmh1k" } },
+  { id: "008", title: "Abide", trailer: "/demos/abide.mp4", poster: "/demos/abide.webp", length: "2:59", watch: { kind: "drive", id: "1xzspC5wio_UCewnj4iW7aN0YQ8vfoJR4" } },
+  { id: "012", title: "Assay", trailer: "/demos/assay.mp4", poster: "/demos/assay.webp", length: "2:42", watch: { kind: "youtube", id: "TL1JNoiMkpc" } },
+  { id: "011", title: "Tasleem", trailer: "/demos/tasleem.mp4", poster: "/demos/tasleem.webp", length: "2:55", watch: { kind: "drive", id: "1XKqSnFROdAhuOvPQMLDbeuHgUPjgpEQi" } },
+  { id: "009", title: "CaseProof", trailer: "/demos/caseproof.mp4", poster: "/demos/caseproof.webp", length: "2:48", watch: { kind: "youtube", id: "UAXMNvSqrc8" } },
+  { id: "013", title: "Autopilot", trailer: "/demos/autopilot.mp4", poster: "/demos/autopilot.webp", length: "1:58", watch: { kind: "youtube", id: "3spp6QVngUk" } },
+];
+export const projectDemos = allDemos.filter((d) => !HIDDEN_PROJECTS.includes(d.id));
+
 export const hiddenFromIndex = ["005", "006"];
 
 // ── PROOF LINE per indexed project ────────────────────────

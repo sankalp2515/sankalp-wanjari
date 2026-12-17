@@ -61,3 +61,4 @@ output/
 /motion/*.mp4
 /motion/*.webm
 .review/
+motion/veriscope/

@@ -115,3 +115,4 @@ export const awardClasses = [
 // ─────────────────────────────────────────────────────────────────────────
 export const PALETTE: "" | "lime" | "blue" = "";
 export const PALETTE_PREVIEW = false;
+export const AWARD_SCREENING = true; // the Screening Room demo reel after Work

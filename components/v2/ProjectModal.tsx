@@ -9,9 +9,9 @@
 import { useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowLeft, ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
+import { X, ArrowLeft, ArrowUpRight, CheckCircle2, Sparkles, Play } from "lucide-react";
 import { GithubIcon } from "@/components/ui/Icons";
-import { projects, type Diagram } from "@/config/portfolio";
+import { projects, projectDemos, type Diagram } from "@/config/portfolio";
 import { useConcierge } from "@/contexts/ConciergeContext";
 import DiagramGallery from "./DiagramGallery";
 import Link from "next/link";
@@ -284,6 +284,16 @@ export default function ProjectModal({
                   >
                     <GithubIcon size={13} /> GitHub
                   </a>
+                )}
+                {projectDemos.some((d) => d.id === project.id) && (
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent("stage:screen", { detail: project.id }))}
+                    className="flex items-center gap-1.5 text-[12.5px] font-mono px-3 py-2 rounded-xl border transition-colors hover:bg-[var(--os-bg-hover)]"
+                    style={{ borderColor: "var(--os-border)", color: "var(--os-text-secondary)" }}
+                  >
+                    <Play size={13} aria-hidden /> Watch demo
+                  </button>
                 )}
                 {project.liveUrl && (
                   <a

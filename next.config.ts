@@ -15,6 +15,9 @@ const CSP = [
   "font-src 'self' data:",
   "media-src 'self' blob:",
   "connect-src 'self'",
+  // The Screening Room plays full demos from these two players only, and
+  // loads them only after a visitor presses play.
+  "frame-src 'self' https://www.youtube-nocookie.com https://drive.google.com",
   // 'self' (not 'none') so the resume PDF can be embedded in our own
   // <iframe> viewer; cross-origin framing/clickjacking is still blocked.
   "frame-ancestors 'self'",

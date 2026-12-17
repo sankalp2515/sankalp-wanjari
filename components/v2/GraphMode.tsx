@@ -30,42 +30,121 @@ import CanvasLifecycle from "./CanvasLifecycle";
 // Minimal structural type for the OrbitControls instance we drive
 interface ControlsLike { target: THREE.Vector3; update: () => void }
 
-// ── Starfield: the graph floats in space (engagement, cheaply) ──
-const STAR_COUNT = 900;
-function makeStars(): Float32Array {
+// ── Space: twinkling stars, a slow nebula and a shared glow sprite ──
+// No postprocessing pass: every glow is an additive sprite or a fresnel
+// shader, so the whole scene stays a handful of cheap draw calls.
+const STAR_COUNT = 1400;
+function makeStars() {
   let seed = 1337;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  const arr = new Float32Array(STAR_COUNT * 3);
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const pos = new Float32Array(STAR_COUNT * 3);
+  const size = new Float32Array(STAR_COUNT);
+  const phase = new Float32Array(STAR_COUNT);
+  const tint = new Float32Array(STAR_COUNT);
   for (let i = 0; i < STAR_COUNT; i++) {
-    // Distant shell so stars never collide with the graph
-    const r = 20 + rand() * 28;
+    const r = 18 + rand() * 30;
     const theta = rand() * Math.PI * 2;
     const phi = Math.acos(2 * rand() - 1);
-    arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-    arr[i * 3 + 2] = r * Math.cos(phi);
+    pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.7;
+    pos[i * 3 + 2] = r * Math.cos(phi);
+    size[i] = rand() < 0.06 ? 2.4 + rand() * 2 : 0.6 + rand() * 1.2;
+    phase[i] = rand() * Math.PI * 2;
+    tint[i] = rand();
   }
-  return arr;
+  return { pos, size, phase, tint };
 }
 const STARS = makeStars();
 
+const STAR_VERT = /* glsl */ `
+  attribute float aSize; attribute float aPhase; attribute float aTint;
+  uniform float uTime; varying float vTwinkle; varying float vTint;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vTwinkle = 0.55 + 0.45 * sin(uTime * (0.6 + aTint) + aPhase);
+    vTint = aTint;
+    gl_PointSize = aSize * vTwinkle * (220.0 / -mv.z);
+    gl_Position = projectionMatrix * mv;
+  }`;
+const STAR_FRAG = /* glsl */ `
+  varying float vTwinkle; varying float vTint;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.0, d);
+    vec3 warm = vec3(1.0, 0.86, 0.66), cool = vec3(0.7, 0.88, 1.0);
+    gl_FragColor = vec4(mix(warm, cool, vTint), a * a * 0.75 * vTwinkle);
+  }`;
+
 function Starfield() {
   const ref = useRef<THREE.Points>(null);
-  useFrame((_s, delta) => {
-    if (ref.current) ref.current.rotation.y += delta * 0.008; // barely drifting
+  const mat = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+  useFrame((state, delta) => {
+    if (mat.current) mat.current.uniforms.uTime.value = state.clock.elapsedTime;
+    if (ref.current) ref.current.rotation.y += delta * 0.006;
   });
   return (
     <points ref={ref}>
       <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[STARS, 3]} />
+        <bufferAttribute attach="attributes-position" args={[STARS.pos, 3]} />
+        <bufferAttribute attach="attributes-aSize" args={[STARS.size, 1]} />
+        <bufferAttribute attach="attributes-aPhase" args={[STARS.phase, 1]} />
+        <bufferAttribute attach="attributes-aTint" args={[STARS.tint, 1]} />
       </bufferGeometry>
-      <pointsMaterial size={0.045} sizeAttenuation transparent opacity={0.3}
-        color="#C9BEAC" depthWrite={false} blending={THREE.AdditiveBlending} />
+      <shaderMaterial ref={mat} vertexShader={STAR_VERT} fragmentShader={STAR_FRAG} uniforms={uniforms}
+        transparent depthWrite={false} blending={THREE.AdditiveBlending} />
     </points>
   );
+}
+
+const NEBULA_VERT = /* glsl */ `varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const NEBULA_FRAG = /* glsl */ `
+  varying vec3 vDir; uniform float uTime;
+  float h(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+  float n(vec3 p) {
+    vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y),
+               mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z);
+  }
+  float fbm(vec3 p) { float v = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { v += a * n(p); p *= 2.03; a *= 0.5; } return v; }
+  void main() {
+    vec3 p = vDir * 2.2 + vec3(uTime * 0.01, 0.0, uTime * 0.006);
+    float c1 = smoothstep(0.52, 0.95, fbm(p));
+    float c2 = smoothstep(0.55, 0.98, fbm(p * 1.4 + 7.3));
+    vec3 col = vec3(0.020, 0.022, 0.030);
+    col += vec3(0.55, 0.30, 0.05) * c1 * 0.22;
+    col += vec3(0.05, 0.38, 0.34) * c2 * 0.20;
+    col += vec3(0.30, 0.22, 0.55) * c1 * c2 * 0.25;
+    gl_FragColor = vec4(col, 1.0);
+  }`;
+
+function Nebula() {
+  const mat = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+  useFrame((state) => { if (mat.current) mat.current.uniforms.uTime.value = state.clock.elapsedTime; });
+  return (
+    <mesh renderOrder={-1}>
+      <sphereGeometry args={[60, 32, 16]} />
+      <shaderMaterial ref={mat} vertexShader={NEBULA_VERT} fragmentShader={NEBULA_FRAG} uniforms={uniforms} side={THREE.BackSide} depthWrite={false} fog={false} />
+    </mesh>
+  );
+}
+
+let glowTex: THREE.Texture | null = null;
+function glowTexture() {
+  if (glowTex) return glowTex;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d")!;
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, "rgba(255,255,255,1)");
+  grd.addColorStop(0.18, "rgba(255,255,255,.55)");
+  grd.addColorStop(0.45, "rgba(255,255,255,.14)");
+  grd.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  glowTex = new THREE.CanvasTexture(c);
+  return glowTex;
 }
 
 // ── Semantic model ──────────────────────────────────────────────
@@ -425,6 +504,24 @@ function buildGraph(): { nodes: GNode[]; edges: GraphEdge[]; adjacency: Map<stri
 
 // ── 3D pieces ───────────────────────────────────────────────────
 
+// Fresnel orb: dark, saturated centre and a bright rim, like a lit glass bead.
+const ORB_VERT = /* glsl */ `
+  varying vec3 vN; varying vec3 vV;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+    gl_Position = projectionMatrix * mv;
+  }`;
+const ORB_FRAG = /* glsl */ `
+  uniform vec3 uColor; uniform float uOpacity; uniform float uHot;
+  varying vec3 vN; varying vec3 vV;
+  void main() {
+    float f = pow(1.0 - max(dot(vN, vV), 0.0), 2.2);
+    float core = pow(max(dot(vN, vV), 0.0), 6.0);
+    vec3 col = uColor * (0.32 + uHot * 0.25) + uColor * f * 1.7 + vec3(1.0) * core * (0.25 + uHot * 0.35);
+    gl_FragColor = vec4(col, uOpacity);
+  }`;
+
 function NodeMesh({ node, selected, focused, dimmed, showLabel, onSelect, onHover }: {
   node: GNode;
   selected: boolean;
@@ -434,10 +531,19 @@ function NodeMesh({ node, selected, focused, dimmed, showLabel, onSelect, onHove
   onSelect: (n: GNode) => void;
   onHover: (id: string | null) => void;
 }) {
-  const mesh = useRef<THREE.Mesh>(null);
-  const core = useRef<THREE.MeshBasicMaterial>(null);
-  const glow = useRef<THREE.MeshBasicMaterial>(null);
+  const group = useRef<THREE.Group>(null);
+  const orb = useRef<THREE.Mesh>(null);
+  const halo = useRef<THREE.SpriteMaterial>(null);
+  const ring = useRef<THREE.Mesh>(null);
+  const ring2 = useRef<THREE.Mesh>(null);
+  const orbMat = useRef<THREE.ShaderMaterial>(null);
   const [hovered, setHovered] = useState(false);
+  const uniforms = useMemo(() => ({ uColor: { value: new THREE.Color(node.color) }, uOpacity: { value: 0 }, uHot: { value: 0 } }), [node.color]);
+  const tex = useMemo(() => glowTexture(), []);
+  // The graph assembles on open: nearer nodes first, the rim last.
+  const delay = useMemo(() => 0.15 + Math.hypot(node.pos[0], node.pos[1], node.pos[2]) * 0.12, [node.pos]);
+  const isRoot = node.id === "me";
+  const isHub = node.kind === "hub";
 
   useEffect(() => {
     if (!hovered) return;
@@ -446,52 +552,83 @@ function NodeMesh({ node, selected, focused, dimmed, showLabel, onSelect, onHove
   }, [hovered]);
 
   useFrame((state, delta) => {
-    const m = mesh.current;
-    if (!m) return;
-    const k = 1 - Math.exp(-9 * delta); // frame-rate independent easing
-    const target = (selected ? 1.5 : hovered || focused ? 1.22 : 1) * 0.78;
-    m.scale.setScalar(THREE.MathUtils.lerp(m.scale.x, target, k));
-    if (node.id === "me") m.rotation.y = state.clock.elapsedTime * 0.4;
-
-    const opa = dimmed ? 0.16 : selected || hovered || focused ? 1 : 0.85;
-    if (core.current) core.current.opacity = THREE.MathUtils.lerp(core.current.opacity, opa, k);
-    if (glow.current) {
-      const pulse = selected ? 0.14 + Math.sin(state.clock.elapsedTime * 2.4) * 0.04 : focused ? 0.1 : 0.035;
-      glow.current.opacity = THREE.MathUtils.lerp(glow.current.opacity, dimmed ? 0.02 : pulse, k);
+    const g = group.current;
+    if (!g) return;
+    const t = state.clock.elapsedTime;
+    const k = 1 - Math.exp(-7 * delta);
+    const born = t > delay;
+    const target = born ? (selected ? 1.5 : hovered || focused ? 1.22 : 1) : 0.001;
+    g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, target, born ? k : 1));
+    const hot = selected || hovered || focused ? 1 : 0;
+    const u = orbMat.current?.uniforms;
+    if (u) {
+      u.uHot.value = THREE.MathUtils.lerp(u.uHot.value, hot, k);
+      u.uOpacity.value = THREE.MathUtils.lerp(u.uOpacity.value, dimmed ? 0.14 : 0.95, k);
     }
+    if (halo.current) {
+      const pulse = selected ? 0.75 + Math.sin(t * 2.4) * 0.15 : hot ? 0.6 : 0.32 + Math.sin(t * 1.3 + delay * 9) * 0.05;
+      halo.current.opacity = THREE.MathUtils.lerp(halo.current.opacity, dimmed ? 0.04 : pulse, k);
+    }
+    if (orb.current && isRoot) { orb.current.rotation.y = t * 0.35; orb.current.rotation.x = t * 0.17; }
+    if (ring.current) ring.current.rotation.z = t * (isRoot ? 0.5 : 0.25);
+    if (ring2.current) ring2.current.rotation.z = -t * 0.32;
   });
 
+  const r = node.size * 0.78;
   return (
     <group position={node.pos}>
-      <mesh
-        ref={mesh}
-        onClick={(e) => { e.stopPropagation(); onSelect(node); }}
-        onPointerOver={(e) => { e.stopPropagation(); setHovered(true); onHover(node.id); }}
-        onPointerOut={() => { setHovered(false); onHover(null); }}
-      >
-        <icosahedronGeometry args={[node.size, node.id === "me" ? 1 : 4]} />
-        <meshBasicMaterial ref={core} color={node.color} wireframe={node.id === "me"} transparent opacity={0.92} />
-      </mesh>
-      {/* Soft glow shell */}
-      <mesh scale={1.18}>
-        <sphereGeometry args={[node.size * 0.78, 24, 24]} />
-        <meshBasicMaterial ref={glow} color={node.color} transparent opacity={0.1} depthWrite={false} blending={THREE.AdditiveBlending} />
-      </mesh>
-      {/* Labels are SCREEN-space, never world-space. distanceFactor would scale
-          them with proximity, which turned every close camera pass into a wall
-          of overlapping type. Fixed size + a visibility policy keeps the map
-          legible at any zoom. Opacity is a CSS transition, not a per-frame
-          setState — 28 nodes re-rendering every frame is not free. */}
+      <group ref={group} scale={0.001}>
+        <mesh
+          ref={orb}
+          onClick={(e) => { e.stopPropagation(); onSelect(node); }}
+          onPointerOver={(e) => { e.stopPropagation(); setHovered(true); onHover(node.id); }}
+          onPointerOut={() => { setHovered(false); onHover(null); }}
+        >
+          {isRoot ? <icosahedronGeometry args={[r * 1.05, 1]} /> : <sphereGeometry args={[r, 32, 24]} />}
+          {isRoot
+            ? <meshBasicMaterial color={node.color} wireframe transparent opacity={0.9} />
+            : <shaderMaterial ref={orbMat} vertexShader={ORB_VERT} fragmentShader={ORB_FRAG} uniforms={uniforms} transparent depthWrite={false} />}
+        </mesh>
+        {isRoot && (
+          <mesh scale={0.55}>
+            <sphereGeometry args={[r, 24, 16]} />
+            <shaderMaterial ref={orbMat} vertexShader={ORB_VERT} fragmentShader={ORB_FRAG} uniforms={uniforms} transparent depthWrite={false} />
+          </mesh>
+        )}
+        <sprite scale={[r * (isRoot ? 9 : isHub ? 7.5 : 6), r * (isRoot ? 9 : isHub ? 7.5 : 6), 1]}>
+          <spriteMaterial ref={halo} map={tex} color={node.color} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </sprite>
+        {(isHub || isRoot) && (
+          <mesh ref={ring} rotation={[Math.PI / 2.4, 0, 0]}>
+            <torusGeometry args={[r * 2.1, 0.006, 6, 96]} />
+            <meshBasicMaterial color={node.color} transparent opacity={0.55} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </mesh>
+        )}
+        {isRoot && (
+          <mesh ref={ring2} rotation={[Math.PI / 1.7, Math.PI / 5, 0]}>
+            <torusGeometry args={[r * 2.8, 0.005, 6, 120]} />
+            <meshBasicMaterial color="#F5A623" transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </mesh>
+        )}
+      </group>
+      {/* Labels are SCREEN-space, never world-space (see the old note): fixed
+          size plus a visibility policy keeps the map legible at any zoom. */}
       <Html center style={{ pointerEvents: "none", whiteSpace: "nowrap" }}
-        position={[0, node.size + 0.2, 0]} zIndexRange={[40, 0]}>
+        position={[0, node.size + 0.22, 0]} zIndexRange={[40, 0]}>
         <div style={{
           fontFamily: "var(--font-mono)",
-          fontSize: node.kind === "root" || node.kind === "hub" ? 11 : 10,
-          letterSpacing: "0.04em",
-          fontWeight: node.kind === "root" || node.kind === "hub" ? 600 : 400,
+          fontSize: isRoot || isHub ? 11 : 10,
+          letterSpacing: isRoot || isHub ? "0.12em" : "0.04em",
+          textTransform: isRoot || isHub ? "uppercase" : "none",
+          fontWeight: isRoot || isHub ? 600 : 400,
+          padding: isRoot || isHub ? "4px 9px" : 0,
+          borderRadius: 999,
+          background: isRoot || isHub ? "rgba(8,9,13,.62)" : "transparent",
+          border: isRoot || isHub ? `1px solid ${node.color}66` : "none",
+          backdropFilter: isRoot || isHub ? "blur(6px)" : undefined,
           opacity: showLabel ? (dimmed ? 0.22 : 1) : 0,
           transition: "opacity 260ms ease, color 200ms ease",
-          color: selected || hovered || focused ? node.color : "rgba(248,243,234,0.78)",
+          color: selected || hovered || focused ? node.color : "rgba(248,243,234,0.86)",
           textShadow: "0 1px 8px rgba(0,0,0,0.95), 0 0 3px rgba(0,0,0,0.9)",
           transform: "translateZ(0)",
         }}>
@@ -502,72 +639,118 @@ function NodeMesh({ node, selected, focused, dimmed, showLabel, onSelect, onHove
   );
 }
 
-/**
- * All edges in one draw call. Per-edge colour is written every frame from an
- * eased intensity, which is how "fade everything else" stays cheap: with
- * additive blending, dimming the colour IS dimming the line. Strength sets the
- * base brightness (and a slow pulse on the strongest highlighted links), so a
- * load-bearing relationship reads as heavier than an incidental one.
- */
+// ── Links: curved threads with light travelling along them ───────
+// Each edge is a quadratic arc bowed away from the centre, drawn as SEG
+// segments in ONE lineSegments call, coloured from one end's hue to the
+// other's. Pulses are one Points call: a bead per link (two on the strongest)
+// that flows from source to target. Intensity per edge eases every frame, so
+// focus still "fades everything else" for free under additive blending.
+const SEG = 18;
+const PULSE_VERT = /* glsl */ `
+  attribute vec3 aColor; attribute float aSize; varying vec3 vC;
+  void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vC = aColor; gl_PointSize = aSize * (160.0 / -mv.z); gl_Position = projectionMatrix * mv; }`;
+const PULSE_FRAG = /* glsl */ `
+  varying vec3 vC;
+  void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vC * (0.6 + a * 1.4), a * a); }`;
+
 function EdgeWeb({ nodes, edges, focus, boost }: {
   nodes: GNode[];
   edges: GraphEdge[];
   focus: string | null;
   boost: boolean;
 }) {
-  const geom = useMemo(() => {
-    const posOf = new Map(nodes.map((n) => [n.id, n.pos]));
-    const positions = new Float32Array(edges.length * 6);
-    const colors = new Float32Array(edges.length * 6);
-    edges.forEach((e, i) => {
-      const a = posOf.get(e.from)!;
-      const b = posOf.get(e.to)!;
-      positions.set(a, i * 6);
-      positions.set(b, i * 6 + 3);
+  const data = useMemo(() => {
+    const posOf = new Map(nodes.map((n) => [n.id, new THREE.Vector3(...n.pos)]));
+    const colOf = new Map(nodes.map((n) => [n.id, new THREE.Color(n.color)]));
+    const curves = edges.map((e) => {
+      const a = posOf.get(e.from)!, b = posOf.get(e.to)!;
+      const mid = a.clone().add(b).multiplyScalar(0.5);
+      const out = mid.clone().setY(0);
+      if (out.lengthSq() < 1e-4) out.set(0.3, 0, 0.3);
+      const bow = a.distanceTo(b) * 0.16;
+      const ctrl = mid.add(out.normalize().multiplyScalar(bow)).add(new THREE.Vector3(0, bow * 0.5, 0));
+      return new THREE.QuadraticBezierCurve3(a, ctrl, b);
+    });
+    const positions = new Float32Array(edges.length * SEG * 6);
+    curves.forEach((c, i) => {
+      const pts = c.getPoints(SEG);
+      for (let s = 0; s < SEG; s++) {
+        positions.set([pts[s].x, pts[s].y, pts[s].z, pts[s + 1].x, pts[s + 1].y, pts[s + 1].z], (i * SEG + s) * 6);
+      }
     });
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-    return g;
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(positions.length), 3));
+    const pulses: { edge: number; offset: number }[] = [];
+    edges.forEach((e, i) => { pulses.push({ edge: i, offset: (i * 0.37) % 1 }); if (e.strength === 3) pulses.push({ edge: i, offset: ((i * 0.37) + 0.5) % 1 }); });
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pulses.length * 3), 3));
+    pg.setAttribute("aColor", new THREE.BufferAttribute(new Float32Array(pulses.length * 3), 3));
+    pg.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(pulses.length), 1));
+    const ends = edges.map((e) => [colOf.get(e.from) ?? new THREE.Color(LINK_REST), colOf.get(e.to) ?? new THREE.Color(LINK_REST)] as const);
+    return { g, pg, curves, pulses, ends };
   }, [nodes, edges]);
 
-  useEffect(() => () => geom.dispose(), [geom]);
+  useEffect(() => () => { data.g.dispose(); data.pg.dispose(); }, [data]);
 
-  const rest = useMemo(() => new THREE.Color(LINK_REST), []);
-  const colorOf = useMemo(() => new Map(nodes.map((n) => [n.id, new THREE.Color(n.color)])), [nodes]);
-  const lit = focus ? colorOf.get(focus) ?? rest : rest;
   const intensity = useRef<Float32Array>(new Float32Array(edges.length));
+  const tmp = useMemo(() => new THREE.Color(), []);
+  const tmpV = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state, delta) => {
-    const attr = geom.getAttribute("color") as THREE.BufferAttribute;
-    const arr = attr.array as Float32Array;
-    const k = 1 - Math.exp(-5.5 * delta);
     const t = state.clock.elapsedTime;
+    const k = 1 - Math.exp(-4.5 * delta);
+    const col = data.g.getAttribute("color") as THREE.BufferAttribute;
+    const arr = col.array as Float32Array;
+    const reveal = Math.min(1, Math.max(0, (t - 0.6) / 1.6)); // links draw in after the nodes
 
     for (let i = 0; i < edges.length; i++) {
       const e = edges[i];
       const connected = !focus || e.from === focus || e.to === focus;
-      const weight = 0.16 + e.strength * 0.07;      // strength → base brightness (quiet at rest)
-      let target: number;
-      if (!focus) target = weight * (boost ? 1.8 : 1);
-      else if (connected) target = Math.min(1.3, 0.75 + e.strength * 0.15 + (e.strength === 3 ? Math.sin(t * 3) * 0.08 : 0));
-      else target = 0.03;
-
+      const weight = 0.1 + e.strength * 0.06;
+      const target = (!focus ? weight * (boost ? 2 : 1) : connected ? 0.7 + e.strength * 0.16 : 0.015) * reveal;
       intensity.current[i] = THREE.MathUtils.lerp(intensity.current[i], target, k);
-      const c = focus && connected ? lit : rest;
       const v = intensity.current[i];
-      const o = i * 6;
-      arr[o] = arr[o + 3] = c.r * v;
-      arr[o + 1] = arr[o + 4] = c.g * v;
-      arr[o + 2] = arr[o + 5] = c.b * v;
+      const [ca, cb] = data.ends[i];
+      for (let s = 0; s < SEG; s++) {
+        for (let side = 0; side < 2; side++) {
+          const u = (s + side) / SEG;
+          tmp.copy(ca).lerp(cb, u);
+          const o = (i * SEG + s) * 6 + side * 3;
+          arr[o] = tmp.r * v; arr[o + 1] = tmp.g * v; arr[o + 2] = tmp.b * v;
+        }
+      }
     }
-    attr.needsUpdate = true;
+    col.needsUpdate = true;
+
+    const pp = data.pg.getAttribute("position") as THREE.BufferAttribute;
+    const pc = data.pg.getAttribute("aColor") as THREE.BufferAttribute;
+    const ps = data.pg.getAttribute("aSize") as THREE.BufferAttribute;
+    data.pulses.forEach((p, j) => {
+      const e = edges[p.edge];
+      const lit = focus ? (e.from === focus || e.to === focus) : true;
+      const speed = lit && focus ? 0.34 : 0.12;
+      const u = (t * speed + p.offset) % 1;
+      data.curves[p.edge].getPoint(u, tmpV);
+      (pp.array as Float32Array).set([tmpV.x, tmpV.y, tmpV.z], j * 3);
+      const [ca, cb] = data.ends[p.edge];
+      tmp.copy(ca).lerp(cb, u);
+      const v = Math.min(1.4, intensity.current[p.edge] * (focus ? 1.6 : 3.2));
+      (pc.array as Float32Array).set([tmp.r * v, tmp.g * v, tmp.b * v], j * 3);
+      (ps.array as Float32Array)[j] = (lit ? 1.6 + e.strength * 0.6 : 0.6) * Math.sin(Math.PI * u) * reveal;
+    });
+    pp.needsUpdate = true; pc.needsUpdate = true; ps.needsUpdate = true;
   });
 
   return (
-    <lineSegments geometry={geom}>
-      <lineBasicMaterial vertexColors transparent opacity={0.9} depthWrite={false} blending={THREE.AdditiveBlending} />
-    </lineSegments>
+    <>
+      <lineSegments geometry={data.g}>
+        <lineBasicMaterial vertexColors transparent opacity={1} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </lineSegments>
+      <points geometry={data.pg} frustumCulled={false}>
+        <shaderMaterial vertexShader={PULSE_VERT} fragmentShader={PULSE_FRAG} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+      </points>
+    </>
   );
 }
 
@@ -821,6 +1004,8 @@ export default function GraphMode({ onClose }: { onClose: () => void }) {
           enabled={!touring}
         />
         <CameraRig flyTarget={flyTarget} controlsRef={controlsRef} />
+        <fog attach="fog" args={["#05060a", 13, 34]} />
+        <Nebula />
         <Starfield />
         <EdgeWeb nodes={nodes} edges={edges} focus={focus} boost={boost} />
         {nodes.map((n) => (
