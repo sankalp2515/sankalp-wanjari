@@ -3197,7 +3197,7 @@ html.ap-unify :is(.csx__visual, .rsig__build, .ribbon__card, .abs__photo, .ach3_
 html.ap-unify .ds-chip { border-color: transparent; background: var(--os-bg-surface); font-family: var(--font-inter), sans-serif; letter-spacing: 0; }
 
 /* 3 · AWARD_PERF — off-screen sections render only when they come near. */
-html.ap-perf main section.story-section:not(#section-hero):not(#section-proof) {
+html.ap-perf main section.story-section:not(#section-hero):not(#section-proof):not(:target, :has(:target)) {
   content-visibility: auto;
   contain-intrinsic-size: auto 1100px;
 }

@@ -156,6 +156,57 @@ function LandingInner({ variant, story }: { variant: "a" | "b"; story: React.Rea
     }
   }, [graphOpen]);
 
+  // Native fragment navigation can run before a streamed Story boundary arrives.
+  useEffect(() => {
+    if (variant !== "a") return;
+    let pending: AbortController | undefined;
+
+    const followHash = () => {
+      pending?.abort();
+      const id = window.location.hash.slice(1);
+      if (!/^section-[a-z0-9-]+$/.test(id)) return;
+
+      const controller = new AbortController();
+      pending = controller;
+      const { signal } = controller;
+      const observer = new MutationObserver(resolve);
+      const timeout = window.setTimeout(() => controller.abort(), 15000);
+      signal.addEventListener("abort", () => {
+        observer.disconnect();
+        window.clearTimeout(timeout);
+      });
+      for (const event of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+        window.addEventListener(event, () => controller.abort(), { signal, passive: true });
+      }
+
+      function resolve() {
+        const target = document.getElementById(id);
+        if (!target?.getClientRects().length) return;
+        observer.disconnect();
+        // Use the final text metrics and the page's fixed-nav scroll padding.
+        document.fonts.ready.then(() => requestAnimationFrame(() => {
+          if (signal.aborted) return;
+          if (target.isConnected && window.location.hash === "#" + id) {
+            target.scrollIntoView({ behavior: "instant", block: "start" });
+          }
+          controller.abort();
+        }));
+      }
+
+      observer.observe(document.getElementById("top") ?? document.body, {
+        childList: true, subtree: true, attributeFilter: ["hidden", "id"],
+      });
+      resolve();
+    };
+
+    followHash();
+    window.addEventListener("hashchange", followHash);
+    return () => {
+      pending?.abort();
+      window.removeEventListener("hashchange", followHash);
+    };
+  }, [variant]);
+
   // Agent tool: [NAV:x] scrolls to a section
   useEffect(() => {
     const onNav = (e: Event) => {
